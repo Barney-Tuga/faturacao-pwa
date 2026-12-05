@@ -22,15 +22,14 @@
   </form>
 </div>
 <div id="desktop" hidden>
-  <div id="icons"></div>
+  <header id="top">
+    <div id="actions"></div>
+    <div id="who"><span id="user"></span><button class="btn sm" id="passbtn" title="Alterar palavra-passe">🔑</button><button class="btn sm" id="outbtn">🚪 Sair</button></div>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="main"></main>
   <div id="wins"></div>
-  <div id="startmenu" hidden></div>
-  <div id="taskbar">
-    <button id="startbtn">☰ Menu</button>
-    <div id="tasks"></div>
-    <span id="user"></span>
-    <span id="clock"></span>
-  </div>
+  <div id="taskbar" hidden><div id="tasks"></div></div>
 </div>
 <script src="app.js"></script>
 </body>

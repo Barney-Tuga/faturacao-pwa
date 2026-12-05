@@ -53,9 +53,9 @@ $('#loginForm').onsubmit = async e => {
   startDesktop();
 };
 function logout() {
-  sessionStorage.removeItem('fat_me'); me = null;
+  sessionStorage.removeItem('fat_me'); me = null; dock = null;
   Object.values(wins).forEach(w => w.el.remove()); wins = {};
-  $('#desktop').hidden = true; $('#login').hidden = false; renderTasks();
+  $('#desktop').hidden = true; $('#login').hidden = false; $('#main').innerHTML = ''; renderTasks();
 }
 
 /* ========= Gestor de janelas ========= */
@@ -83,7 +83,7 @@ function openWin(id, title, icon, render, opts = {}) {
   node.querySelector('.tb').addEventListener('dblclick', e => { if (e.target.tagName !== 'BUTTON') node.classList.toggle('max'); });
   dragWin(node);
   win.refresh = () => render(win.body, win);
-  win.refresh();
+  render(win.body, win, opts.autoNew);
   focusWin(id); renderTasks();
   return win;
 }
@@ -111,13 +111,14 @@ function minWin(id) { wins[id].el.classList.add('min'); wins[id].el.classList.re
 function closeWin(id) { wins[id].el.remove(); delete wins[id]; renderTasks(); }
 function renderTasks() {
   const t = $('#tasks'); t.innerHTML = '';
+  $('#taskbar').hidden = !Object.keys(wins).length;
   Object.values(wins).forEach(w => {
     const b = el(`<button class="${w.el.classList.contains('active') ? 'on' : ''}">${w.icon} ${esc(w.title)}</button>`);
     b.onclick = () => (w.el.classList.contains('active') && !w.el.classList.contains('min')) ? minWin(w.id) : showWin(w.id);
     t.appendChild(b);
   });
 }
-const refreshAll = () => Object.values(wins).forEach(w => w.refresh && w.refresh());
+const refreshAll = () => { Object.values(wins).forEach(w => w.refresh && w.refresh()); if (dock) dock.refresh(); };
 
 /* ========= Modal dentro de janela ========= */
 function modal(body, title, content, buttons) {
@@ -155,7 +156,7 @@ function readForm(form, fields) {
 }
 
 function crud(cfg) {
-  return (body) => {
+  return (body, win, autoNew) => {
     body.innerHTML = `<div class="bar"><input class="search" placeholder="🔍 Pesquisar..."><button class="btn pri" data-new>＋ Novo</button></div><div class="tbl"></div>`;
     const search = $('.search', body), tbl = $('.tbl', body);
     const draw = () => {
@@ -188,6 +189,7 @@ function crud(cfg) {
       });
     };
     search.oninput = draw; draw();
+    if (autoNew) edit();
   };
 }
 
@@ -262,7 +264,7 @@ const DOCS = {
 };
 
 function docModule(cfg) {
-  return (body, win) => {
+  return (body, win, autoNew) => {
     const list = () => {
       body.innerHTML = `<div class="bar"><input class="search" placeholder="🔍 Pesquisar..."><button class="btn pri" data-new>＋ Nova</button></div><div class="tbl"></div>`;
       const tbl = $('.tbl', body), search = $('.search', body);
@@ -344,7 +346,7 @@ function docModule(cfg) {
       };
       rows();
     };
-    list();
+    autoNew ? editor() : list();
   };
 }
 const newLine = () => ({ itemId: '', descricao: '', qty: 1, preco: 0, desc: 0, iva: '23' });
@@ -446,37 +448,50 @@ function passWin(body) {
   body.innerHTML = ''; body.appendChild(f);
 }
 
-/* ========= Aplicações & Desktop ========= */
+/* ========= Aplicações, separadores e barra superior ========= */
 const APPS = [
   { id: 'dash', n: 'Painel', i: '📊', r: dashWin },
-  { id: 'pos', n: 'POS', i: '🛒', r: posWin, w: 900, h: 560 },
-  { id: 'sales', n: 'Vendas', i: '🧾', r: docModule(DOCS.sales), w: 860, h: 540 },
-  { id: 'quotes', n: 'Orçamentos', i: '📝', r: docModule(DOCS.quotes), w: 860, h: 540 },
-  { id: 'purchases', n: 'Compras', i: '📦', r: docModule(DOCS.purchases), w: 860, h: 540 },
-  { id: 'guides', n: 'Guias Transp.', i: '🚚', r: docModule(DOCS.guides), w: 860, h: 540 },
-  { id: 'clients', n: 'Clientes', i: '👥', r: clientsWin },
-  { id: 'suppliers', n: 'Fornecedores', i: '🏭', r: suppliersWin },
-  { id: 'items', n: 'Artigos', i: '🏷️', r: itemsWin },
+  { id: 'pos', n: 'POS', i: '🛒', r: posWin, w: 900, h: 560, noTab: true },
+  { id: 'sales', n: 'Vendas', i: '🧾', r: docModule(DOCS.sales), w: 860, h: 540, add: 'Venda' },
+  { id: 'quotes', n: 'Orçamentos', i: '📝', r: docModule(DOCS.quotes), w: 860, h: 540, add: 'Orçamento' },
+  { id: 'purchases', n: 'Compras', i: '📦', r: docModule(DOCS.purchases), w: 860, h: 540, add: 'Compra' },
+  { id: 'guides', n: 'Guias de Transporte', i: '🚚', r: docModule(DOCS.guides), w: 860, h: 540, add: 'Guia' },
+  { id: 'clients', n: 'Clientes', i: '👥', r: clientsWin, w: 640, h: 460, add: 'Cliente' },
+  { id: 'suppliers', n: 'Fornecedores', i: '🏭', r: suppliersWin, w: 640, h: 460, add: 'Fornecedor' },
+  { id: 'items', n: 'Artigos', i: '🏷️', r: itemsWin, w: 700, h: 480, add: 'Artigo' },
   { id: 'users', n: 'Funcionários', i: '🪪', r: usersWin, admin: true },
-  { id: 'settings', n: 'Definições', i: '⚙️', r: settingsWin, admin: true, w: 600 },
-  { id: 'pass', n: 'Palavra-passe', i: '🔑', r: passWin, w: 380, h: 300 }
+  { id: 'settings', n: 'Definições', i: '⚙️', r: settingsWin, admin: true }
 ];
-const openApp = id => { const a = APPS.find(x => x.id === id); openWin(id, a.n, a.i, a.r, { w: a.w, h: a.h }); $('#startmenu').hidden = true; };
+const appOf = id => APPS.find(x => x.id === id);
+const openApp = id => { const a = appOf(id); openWin(id, a.n, a.i, a.r, { w: a.w, h: a.h }); };
+const openNew = id => { const a = appOf(id); openWin('new-' + id, '＋ ' + a.add, a.i, a.r, { w: a.w, h: a.h, autoNew: true }); };
+
+let dock = null, tabId = 'dash';
+function showTab(id) {
+  tabId = id;
+  const a = appOf(id), main = $('#main');
+  dock = { id, refresh() { main.onclick = null; main.innerHTML = ''; a.r(main, dock); } };
+  dock.refresh();
+  [...$('#tabs').children].forEach(b => b.classList.toggle('on', b.dataset.id === id));
+}
 
 function startDesktop() {
   $('#login').hidden = true; $('#desktop').hidden = false;
   $('#user').textContent = '👤 ' + me.nome;
   const apps = APPS.filter(a => !a.admin || isAdmin());
-  $('#icons').innerHTML = apps.map(a => `<div class="icon" data-id="${a.id}"><span>${a.i}</span>${a.n}</div>`).join('');
-  $('#startmenu').innerHTML = apps.map(a => `<div data-id="${a.id}">${a.i} ${a.n}</div>`).join('') + '<div data-out>🚪 Terminar sessão</div>';
-  openApp('dash');
+  $('#actions').innerHTML = '<button class="posbtn" data-pos>🛒 POS</button>' + apps.filter(a => a.add).map(a => `<button data-new="${a.id}">＋ ${a.add}</button>`).join('');
+  $('#tabs').innerHTML = apps.filter(a => !a.noTab).map(a => `<button data-id="${a.id}">${a.i} ${a.n}</button>`).join('');
+  placeWins(); showTab('dash');
 }
-$('#icons').ondblclick = e => { const i = e.target.closest('.icon'); if (i) openApp(i.dataset.id); };
-$('#icons').onclick = e => { const i = e.target.closest('.icon'); if (i && matchMedia('(pointer:coarse)').matches) openApp(i.dataset.id); };
-$('#startmenu').onclick = e => { if (e.target.closest('[data-out]')) { $('#startmenu').hidden = true; return logout(); } const d = e.target.closest('[data-id]'); if (d) openApp(d.dataset.id); };
-$('#startbtn').onclick = e => { e.stopPropagation(); $('#startmenu').hidden = !$('#startmenu').hidden; };
-document.addEventListener('click', e => { if (!e.target.closest('#startmenu')) $('#startmenu').hidden = true; });
-setInterval(() => $('#clock').textContent = new Date().toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }), 1000);
+function placeWins() { $('#wins').style.top = $('#tabs').getBoundingClientRect().bottom + 'px'; }
+addEventListener('resize', placeWins);
+$('#actions').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pos !== undefined) openApp('pos'); else openNew(b.dataset.new);
+};
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.id); };
+$('#passbtn').onclick = () => openWin('pass', 'Palavra-passe', '🔑', passWin, { w: 380, h: 300 });
+$('#outbtn').onclick = logout;
 
 (async () => {
   await loadDB();

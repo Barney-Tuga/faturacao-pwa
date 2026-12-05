@@ -16,14 +16,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid #0f6cbd55;border-color
 #loginForm h1{font-size:20px;margin:0 0 6px}
 #lerr{color:#b3261e;margin:0;min-height:18px}
 
-#desktop{position:fixed;inset:0;background:linear-gradient(135deg,#1b4f8a,#0f3460 50%,#16213e)}
-#icons{position:absolute;top:0;left:0;right:0;bottom:44px;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,88px);grid-auto-rows:92px;gap:6px;align-content:start;overflow:auto}
-.icon{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center;padding:6px 2px;border-radius:8px;cursor:pointer;font-size:12px;user-select:none;text-shadow:0 1px 3px #000a}
-.icon:hover{background:#ffffff22}
-.icon span{font-size:34px;line-height:1}
-#wins{position:absolute;inset:0 0 44px 0;pointer-events:none}
+#desktop{position:fixed;inset:0;background:#eef2f7;display:flex;flex-direction:column}
+#top{position:relative;z-index:50000;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f3460;color:#fff;padding:8px 10px;flex-wrap:wrap}
+#actions{display:flex;gap:6px;flex-wrap:wrap}
+#actions button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+#actions button:hover{background:#ffffff40}
+#actions button.posbtn{background:#e94560;border-color:#e94560;font-weight:600}
+#who{display:flex;gap:6px;align-items:center;font-size:12px}
+#tabs{position:relative;z-index:50000;display:flex;gap:2px;background:#fff;border-bottom:1px solid #d3dae4;padding:0 6px;overflow-x:auto;flex-shrink:0}
+#tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font:inherit;border-bottom:3px solid transparent;white-space:nowrap;color:#445}
+#tabs button:hover{background:#f1f4f8}
+#tabs button.on{border-bottom-color:#0f6cbd;color:#0f6cbd;font-weight:600}
+#main{flex:1;overflow:auto;position:relative;padding:14px;background:#fff;margin:8px;border-radius:8px;box-shadow:0 1px 4px #0002}
+#wins{position:absolute;inset:0;pointer-events:none}
 .win{position:absolute;pointer-events:auto;background:#fff;border-radius:8px;box-shadow:0 10px 40px #0007;display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:200px;border:1px solid #0006}
-.win.max{inset:0!important;width:auto!important;height:auto!important;border-radius:0;resize:none}
+.win.max{inset:0 0 40px 0!important;width:auto!important;height:auto!important;border-radius:0;resize:none}
 .win.min{display:none}
 .win.active .tb{background:#0f6cbd;color:#fff}
 .tb{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#dfe5ee;color:#333;cursor:move;user-select:none;touch-action:none}
@@ -75,13 +82,8 @@ tr:hover td{background:#f7fafd}
 .cart .big{font-size:26px;font-weight:700;text-align:right;margin:6px 0}
 @media(max-width:760px){.pos{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
 
-#startmenu{position:absolute;left:4px;bottom:46px;width:260px;max-height:70%;overflow:auto;background:#1e2736;border-radius:8px;padding:6px;box-shadow:0 8px 30px #0008;z-index:99998}
-#startmenu div{padding:8px 10px;color:#fff;border-radius:6px;cursor:pointer}
-#startmenu div:hover{background:#ffffff22}
-#taskbar{position:absolute;left:0;right:0;bottom:0;height:44px;background:#1e2736;display:flex;align-items:center;gap:6px;padding:0 6px;color:#fff;z-index:99998}
-#startbtn{background:#0f6cbd;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font:inherit}
+#taskbar{position:absolute;left:0;right:0;bottom:0;height:40px;background:#1e2736;display:flex;align-items:center;padding:0 6px;z-index:99998}
 #tasks{flex:1;display:flex;gap:4px;overflow:auto}
 #tasks button{background:#ffffff1a;color:#fff;border:0;border-bottom:3px solid transparent;border-radius:4px;padding:6px 10px;cursor:pointer;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;font:inherit}
 #tasks button.on{background:#ffffff40;border-bottom-color:#4cc2ff}
-#user,#clock{font-size:12px;white-space:nowrap}
 @media(max-width:700px){.win{inset:0!important;width:auto!important;height:auto!important;resize:none;border-radius:0}#user{display:none}}
